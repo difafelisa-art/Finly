@@ -66,13 +66,18 @@ async function put(id,o){if(col){try{await col.doc(id).set(o);return}catch(e){}}
 async function del(id){if(col){try{await col.doc(id).delete();return}catch(e){}}lsPut()}
 const saveSet=()=>put('settings',S.set),saveChat=()=>{S.chat=S.chat.slice(-60);return put('chat',{msgs:S.chat})};
 async function load(){
- const t=new Promise(r=>setTimeout(()=>r('timeout'),9000));
- const go=(async()=>{const u=await claude.use('user');uid=(await u?.id?.())||'local';const db=await claude.use('db');if(db)col=db.collection('data/users/'+uid)})();
- await Promise.race([go,t]).catch(()=>{});
- sample=await Promise.race([claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
- claude.use('dictation').then(d=>dict=d).catch(()=>{});
- if(col){try{const q=await col.get();q.docs.forEach(d=>{const v=d.data();if(d.id.startsWith('tx_'))S.tx.push(v);else if(d.id=='settings')S.set={...S.set,...v};else if(d.id=='chat')S.chat=v.msgs||[]})}catch{col=null}}
- if(!col){const l=lsGet();if(l)S=l}
+  // GitHub Pages tidak menyediakan runtime `claude.use()`.
+  // Gunakan localStorage agar aplikasi tetap bisa dibuka dan dipakai.
+  uid='local';
+  const l=lsGet();
+  if(l && typeof l==='object'){
+    S={...S,...l};
+    S.set={...{budgets:{},goals:[],name:''},...(l.set||{})};
+    S.tx=Array.isArray(l.tx)?l.tx:[];
+    S.chat=Array.isArray(l.chat)?l.chat:[];
+  }
+  sample=null;
+  dict=null;
 }
 
 /* ---------- Logika keuangan ---------- */
@@ -101,37 +106,58 @@ const byDate=a=>a.slice().sort((p,q)=>q.date.localeCompare(p.date)||q.created.lo
 
 /* ---------- AI ---------- */
 async function askAI(msg){
- if(!sample)throw new Error('Fitur AI belum tersedia di tampilan ini. Buka halaman lewat claude.ai dan izinkan akses AI.');
- const s=stats(),t=today(),wd=new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',weekday:'long'});
- const rows=byDate(S.tx).slice(0,150).map(r=>`${r.id}|${r.date}|${r.type}|${r.amount}|${r.category}|${r.description}`).join('\n')||'(belum ada transaksi)';
- const hist=S.chat.slice(-8).map(m=>`${m.role=='user'?'Pengguna':'Finly'}: ${m.content}`).join('\n');
- const p=`Kamu Finly AI, asisten keuangan pribadi berbahasa Indonesia yang ramah dan ringkas. Hari ini ${wd}, ${t} (Asia/Jakarta).
-Balas HANYA dengan satu objek JSON:
-{"action":"add|update|delete|clarify|answer","transactions":[{"type":"income|expense","amount":123,"category":"...","description":"...","date":"YYYY-MM-DD"}],"id":"","changes":{"amount":0,"category":"","description":"","date":"","type":""},"reply":"..."}
-Aturan:
-- Kategori pemasukan: ${CATS.income.join(', ')}. Kategori pengeluaran: ${CATS.expense.join(', ')}. Pakai nama persis.
-- Nominal: 25rb/25k/25 ribu=25000; 1,5 juta/1.5jt=1500000; 25.000=25000. Selalu angka rupiah bulat.
-- Tanggal: tanpa keterangan/hari ini/tadi/barusan = ${t}. Kemarin, kemarin lusa, "tanggal 5", dst dihitung ke YYYY-MM-DD.
-- add: bila tipe dan nominal jelas; satu pesan boleh berisi beberapa transaksi; description singkat dan rapi (mis. "Kopi").
-- clarify: bila nominal hilang/ambigu, maksud tidak jelas, atau koreksi cocok dengan lebih dari satu transaksi. reply = satu pertanyaan singkat. Jangan menebak.
-- update/delete: pilih id dari daftar; changes hanya field yang berubah. Koreksi TIDAK boleh membuat transaksi baru.
-- answer: pertanyaan, analisis, saran hemat. Jawab HANYA dari data di bawah, jangan mengarang angka, hitung teliti, format Rp1.500.000.
-- Di luar topik keuangan: action "answer", jawab sopan dan singkat.
-Ringkasan ${s.month}: pemasukan ${s.income}, pengeluaran ${s.expense}, saldo total ${s.balance}, pengeluaran bulan lalu ${s.prevExpense}, per kategori ${JSON.stringify(s.byCat)}.
-Transaksi (id|tanggal|tipe|nominal|kategori|deskripsi):
-${rows}
-Percakapan terakhir:
-${hist}
-Pesan baru dari pengguna: ${msg}`;
- const out=await sample.json(p,{cache:false});
- let reply=out.reply||'Maaf, aku belum paham. Coba ulangi dengan kalimat lain ya.',changed=false;
- try{
-  if(out.action=='add'&&Array.isArray(out.transactions)&&out.transactions.length){const sv=[];for(const x of out.transactions.slice(0,10))sv.push(await addTx(x));
-   reply='Siap! '+sv.map(x=>`Aku mencatat ${x.type=='income'?'pemasukan':'pengeluaran'} ${idr(x.amount)} untuk kategori ${x.category}${x.date!=t?` (${x.date})`:''}`).join('. ')+'.';changed=true}
-  else if(out.action=='update'&&out.id){const x=await updTx(out.id,out.changes||{});reply=`Sudah kuperbarui: ${x.description} sekarang ${idr(x.amount)} (${x.category}, ${x.date}).`;changed=true}
-  else if(out.action=='delete'&&out.id){const x=await delTx(out.id);reply=`Transaksi ${x.description} (${idr(x.amount)}) sudah kuhapus.`;changed=true}
- }catch(e){reply='Maaf, aku belum bisa menyimpan: '+e.message}
- return{reply,changed}}
+  // Mode lokal: pencatatan dasar tanpa API AI eksternal.
+  // Untuk AI percakapan sungguhan, hubungkan backend/API yang aman.
+  const text=msg.toLowerCase();
+  const moneyMatch=msg.match(/(?:rp\s*)?([0-9][0-9.,]*)\s*(juta|jt|ribu|rb|k)?/i);
+  const parseAmount=m=>{
+    if(!m)return 0;
+    let raw=m[1].replace(/\./g,'').replace(',','.');
+    let n=Number(raw);
+    const unit=(m[2]||'').toLowerCase();
+    if(unit==='juta'||unit==='jt')n*=1000000;
+    else if(unit==='ribu'||unit==='rb'||unit==='k')n*=1000;
+    return Math.round(n);
+  };
+  const amount=parseAmount(moneyMatch);
+  const incomeWords=['gajian','gaji','dapat','diterima','pemasukan','freelance','bonus','jualan laku','transfer masuk'];
+  const expenseWords=['beli','bayar','pengeluaran','habis','makan','kopi','grab','gojek','bensin','belanja','jajan','skincare'];
+  const isIncome=incomeWords.some(w=>text.includes(w));
+  const isExpense=expenseWords.some(w=>text.includes(w));
+  if(amount>0&&(isIncome||isExpense)){
+    const type=isIncome&&!isExpense?'income':'expense';
+    let category='Lainnya',description='Transaksi';
+    const rules=[
+      ['Makanan & Minuman',['kopi','makan','minum','resto','jajan']],
+      ['Transportasi',['grab','gojek','bensin','parkir','ojek','bus','kereta']],
+      ['Belanja',['belanja','baju','sepatu','tas']],
+      ['Skincare & Perawatan',['skincare','makeup','salon','perawatan']],
+      ['Tagihan',['listrik','air','internet','wifi','pulsa','tagihan']],
+      ['Kesehatan',['dokter','obat','klinik']],
+      ['Pendidikan',['buku','kuliah','kursus','sekolah']],
+      ['Hiburan',['nonton','bioskop','game','liburan']],
+      ['Gaji',['gaji','gajian']],
+      ['Freelance',['freelance','proyek']],
+      ['Bisnis',['jualan','bisnis','usaha']],
+      ['Investasi',['investasi','dividen']]
+    ];
+    for(const [cat,words] of rules){if(words.some(w=>text.includes(w))){category=cat;break}}
+    for(const w of ['kopi','makan siang','makan','minum','grab','gojek','bensin','listrik','internet','skincare','belanja','gaji','freelance','bonus','jualan']){
+      if(text.includes(w)){description=w.replace(/\b\w/g,c=>c.toUpperCase());break}
+    }
+    const date=text.includes('kemarin')?addDays(today(),-1):today();
+    const x=await addTx({type,amount,category,description,date});
+    return {reply:`Siap! Aku mencatat ${type==='income'?'pemasukan':'pengeluaran'} ${idr(x.amount)} untuk ${x.description} (${x.category}).\nData tersimpan di browser/perangkat ini.`,changed:true};
+  }
+  if(text.includes('saldo')||text.includes('sisa uang'))return {reply:`Saldo tercatat saat ini: ${idr(stats().balance)}.`,changed:false};
+  if(text.includes('pengeluaran')||text.includes('habis')||text.includes('keluar'))return {reply:`Total pengeluaran bulan ini: ${idr(stats().expense)}.`,changed:false};
+  if(text.includes('pemasukan')||text.includes('masuk'))return {reply:`Total pemasukan bulan ini: ${idr(stats().income)}.`,changed:false};
+  if(text.includes('terbesar')){
+    const top=stats().byCat[0];
+    return {reply:top?`Pengeluaran terbesar bulan ini ada di kategori ${top.category}, sebesar ${idr(top.total)}.`:'Belum ada data pengeluaran bulan ini.',changed:false};
+  }
+  return {reply:'Aku bisa mencatat transaksi sederhana. Coba “beli kopi 25 ribu” atau “gajian 5 juta”. Catatan: AI percakapan penuh belum terhubung; mode ini memakai aturan lokal.',changed:false};
+}
 
 /* ---------- UI helpers ---------- */
 const V=h=>$('#view').innerHTML=h;
@@ -230,13 +256,14 @@ function vBud(){
 
 /* ---------- Pengaturan ---------- */
 function vSet(){
- V(`<h1>Pengaturan</h1><p class=sub>${col?'Data tersimpan privat di akunmu.':'Data tersimpan di browser ini saja.'}</p><div class=card style="max-width:520px"><h3>Profil</h3><div class=row><input id=nm placeholder="Nama panggilan" value="${esc(S.set.name)}" style="flex:1"><button class=btn id=sn>Simpan</button></div>
+ V(`<h1>Pengaturan</h1><p class=sub>Data tersimpan di browser/perangkat ini saja. Mode AI saat ini belum terhubung ke API AI.</p><div class=card style="max-width:520px"><h3>Profil</h3><div class=row><input id=nm placeholder="Nama panggilan" value="${esc(S.set.name)}" style="flex:1"><button class=btn id=sn>Simpan</button></div>
  <h3 style="margin-top:20px">Data</h3><div class=row><button class="btn o" id=ex>Ekspor CSV</button><button class="btn o" id=cc>Hapus riwayat chat</button><button class="btn d" id=da>Hapus semua transaksi</button></div></div>`);
  $('#sn').onclick=async()=>{S.set.name=$('#nm').value.trim().slice(0,40);await saveSet();alert('Tersimpan')};
  $('#cc').onclick=async()=>{if(confirm('Hapus riwayat chat?')){S.chat=[];await saveChat();alert('Riwayat chat dihapus')}};
  $('#da').onclick=async()=>{if(confirm('Hapus SEMUA transaksi? Tindakan ini tidak bisa dibatalkan.')){for(const t of [...S.tx])await delTx(t.id);alert('Semua transaksi dihapus')}};
  $('#ex').onclick=async()=>{const csv=['tanggal,tipe,kategori,deskripsi,nominal,catatan',...byDate(S.tx).map(x=>[x.date,x.type,x.category,x.description,x.amount,x.note].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','))].join('\n');
-  try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'finly-transaksi.csv',data:csv})}catch{try{await navigator.clipboard.writeText(csv);alert('Unduhan tidak tersedia. CSV disalin ke clipboard.')}catch{alert('Ekspor tidak tersedia di tampilan ini.')}}}}
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='finly-transaksi.csv';a.click();URL.revokeObjectURL(url)}}
 
 (async()=>{await load();shell();route()})();
 </script></body></html>
