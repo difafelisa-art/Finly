@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finly AI</title>
+<meta name="claude:search" content="Finly AI adalah aplikasi pencatat keuangan pribadi berbahasa Indonesia. Pengguna mengetik transaksi seperti “tadi beli kopi 25 ribu” ke asisten AI, lalu dashboard, laporan, budget, dan target tabungan diperbarui otomatis. Tampilan putih minimalis dengan aksen hijau dan merah lembut. Mirip aplikasi budgeting atau money tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--tx:#1c1f1d;--mut:#7a817c;--bd:#eceae4;--g:#16a34a;--gs:#e8f6ed;--r:#e5484d;--rs:#fdecec;--sh:0 4px 24px rgba(20,30,20,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121513;--card:#1a1e1b;--tx:#eef1ee;--mut:#98a09a;--bd:#2a302c;--gs:#16301f;--rs:#38201f;--sh:none}}
+:root[data-theme="dark"]{--bg:#121513;--card:#1a1e1b;--tx:#eef1ee;--mut:#98a09a;--bd:#2a302c;--gs:#16301f;--rs:#38201f;--sh:none}
+*{box-sizing:border-box;margin:0}html,body{background:var(--bg)}body{font-family:Inter,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.shell{display:flex;min-height:100vh}aside{width:232px;padding:24px 16px;position:sticky;top:0;height:100vh;border-right:1px solid var(--bd);background:var(--card);display:flex;flex-direction:column;gap:4px}
+.logo{font-weight:700;font-size:20px;padding:4px 12px 20px;display:flex;gap:8px;align-items:center}.logo i{background:var(--g);color:#fff;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:15px}
+aside a,.bn a{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:500;font-size:14px;transition:.2s;cursor:pointer}
+aside a:hover{background:var(--bg)}aside a.on{background:var(--gs);color:var(--g)}
+main{flex:1;padding:36px;max-width:1120px;margin:0 auto;width:100%;min-width:0;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.bn{display:none}h1{font-size:26px;font-weight:700;letter-spacing:-.02em}h3{font-size:15px;font-weight:600;margin-bottom:14px}.sub{color:var(--mut);font-size:14px;margin:4px 0 22px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;box-shadow:var(--sh)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}.grid3{grid-template-columns:repeat(3,1fr)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.stat small{color:var(--mut);font-size:13px}.stat b{display:block;font-size:22px;margin-top:8px;letter-spacing:-.02em}.g{color:var(--g)}.r{color:var(--r)}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.tx:last-child{border:0}
+.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:none}.ic.income{background:var(--gs)}.ic.expense{background:var(--rs)}
+.tm{flex:1;min-width:0}.tm b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm small{color:var(--mut);font-size:12px}
+.amt{font-weight:600;font-size:14px;white-space:nowrap}.amt.income{color:var(--g)}.amt.expense{color:var(--r)}
+.ib{border:0;background:none;padding:6px;border-radius:8px;font-size:15px}.ib:hover{background:var(--bg)}
+.ins{font-size:14px;line-height:1.55;padding:8px 0 8px 12px;border-left:3px solid var(--g);margin-bottom:8px}
+.alert{background:#fff7e6;border:1px solid #f5dfae;color:#8a5a00;border-radius:14px;padding:11px 14px;font-size:14px;margin-bottom:10px}
+.day{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 4px}
+.bar{height:8px;border-radius:99px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .6s}
+input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 12px;outline:none;font-size:14px}input:focus,select:focus,textarea:focus{border-color:var(--g)}
+.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:600;font-size:14px}.btn.o{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.btn.d{background:var(--rs);color:var(--r)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.tabs{display:inline-flex;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;margin-bottom:18px}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:10px;font-size:14px;color:var(--mut)}.tabs button.on{background:var(--gs);color:var(--g);font-weight:600}
+.chat{display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:380px}.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 14px}
+.b{max-width:78%;padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;animation:fade .25s}.b.user{align-self:flex-end;background:var(--g);color:#fff;border-bottom-right-radius:6px}
+.b.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--bd);border-bottom-left-radius:6px}.b.ok{border-color:#b7e3c6;background:var(--gs)}
+.dots span{display:inline-block;width:6px;height:6px;margin:0 2px;background:var(--mut);border-radius:50%;animation:bl 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}@keyframes bl{50%{opacity:.2}}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:10px}.chips button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:7px 14px;font-size:13px}.chips button:hover{border-color:var(--g);color:var(--g)}
+.composer{display:flex;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:8px;box-shadow:var(--sh)}.composer textarea{flex:1;border:0;resize:none;max-height:120px;padding:9px 10px;background:none}
+.send{width:42px;height:42px;border-radius:14px;border:0;background:var(--g);color:#fff;font-size:16px}
+dialog{border:0;border-radius:22px;padding:24px;width:min(420px,92vw);background:var(--card);color:var(--tx);box-shadow:0 20px 60px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(0,0,0,.35)}dialog label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}dialog input,dialog select{width:100%}
+@media(max-width:860px){aside{display:none}main{padding:20px 16px 96px}.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.chat{height:calc(100dvh - 250px)}.b{max-width:88%}
+.bn{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:9;justify-content:space-around}
+.bn a{flex-direction:column;gap:2px;padding:6px 8px;font-size:10.5px;border-radius:10px}.bn a span{font-size:18px}.bn a.on{color:var(--g)}}
+</style></head><body><div id="app"><p class="sub" style="padding:40px">Memuat Finly AI…</p></div><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const idr=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const prevM=m=>{let[y,x]=m.split('-').map(Number);if(--x==0){x=12;y--}return y+'-'+String(x).padStart(2,'0')};
+const fd=d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const mn=m=>new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+const CATS={income:['Gaji','Freelance','Bisnis','Investasi','Hadiah','Lainnya'],expense:['Makanan & Minuman','Transportasi','Belanja','Kesehatan','Hiburan','Tagihan','Pendidikan','Skincare & Perawatan','Rumah Tangga','Langganan','Lainnya']};
+const ICON={'Gaji':'💼','Freelance':'💻','Bisnis':'🏪','Investasi':'📈','Hadiah':'🎁','Makanan & Minuman':'🍜','Transportasi':'🚗','Belanja':'🛍️','Kesehatan':'💊','Hiburan':'🎬','Tagihan':'🧾','Pendidikan':'📚','Skincare & Perawatan':'🧴','Rumah Tangga':'🏠','Langganan':'🔁','Lainnya':'•'};
+const NAV=[['dashboard','Dashboard','▦'],['chat','AI Assistant','✦'],['transaksi','Transaksi','☰'],['laporan','Laporan','◔'],['budget','Budget','◎'],['pengaturan','Pengaturan','⚙']];
+
+/* ---------- Data layer: db per-pengguna (privat), cadangan localStorage ---------- */
+let S={tx:[],set:{budgets:{},goals:[],name:''},chat:[]},col=null,uid='local',sample=null,dict=null,charts=[],cache=[],per='month';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem('finly:'+uid)||'null')}catch{return null}};
+const lsPut=()=>{try{localStorage.setItem('finly:'+uid,JSON.stringify(S))}catch{}};
+async function put(id,o){if(col){try{await col.doc(id).set(o);return}catch(e){}}lsPut()}
+async function del(id){if(col){try{await col.doc(id).delete();return}catch(e){}}lsPut()}
+const saveSet=()=>put('settings',S.set),saveChat=()=>{S.chat=S.chat.slice(-60);return put('chat',{msgs:S.chat})};
+async function load(){
+ const t=new Promise(r=>setTimeout(()=>r('timeout'),9000));
+ const go=(async()=>{const u=await claude.use('user');uid=(await u?.id?.())||'local';const db=await claude.use('db');if(db)col=db.collection('data/users/'+uid)})();
+ await Promise.race([go,t]).catch(()=>{});
+ sample=await Promise.race([claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
+ claude.use('dictation').then(d=>dict=d).catch(()=>{});
+ if(col){try{const q=await col.get();q.docs.forEach(d=>{const v=d.data();if(d.id.startsWith('tx_'))S.tx.push(v);else if(d.id=='settings')S.set={...S.set,...v};else if(d.id=='chat')S.chat=v.msgs||[]})}catch{col=null}}
+ if(!col){const l=lsGet();if(l)S=l}
+}
+
+/* ---------- Logika keuangan ---------- */
+const sum=f=>S.tx.filter(f).reduce((a,t)=>a+t.amount,0);
+function clean(t){const type=t.type=='income'?'income':t.type=='expense'?'expense':null,amount=Math.round(Number(t.amount));
+ if(!type||!(amount>0))throw new Error('Tipe atau nominal tidak valid');
+ return{type,amount,category:CATS[type].includes(t.category)?t.category:'Lainnya',description:String(t.description||t.category||'Transaksi').slice(0,120),date:/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&!isNaN(new Date(t.date))?t.date:today(),note:String(t.note||'').slice(0,300)}}
+async function addTx(t){const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),created:new Date().toISOString(),...clean(t)};S.tx.push(o);await put('tx_'+o.id,o);return o}
+async function updTx(id,ch){const i=S.tx.findIndex(t=>t.id==id);if(i<0)throw new Error('Transaksi tidak ditemukan');const o={...S.tx[i],...clean({...S.tx[i],...ch})};S.tx[i]=o;await put('tx_'+id,o);return o}
+async function delTx(id){const i=S.tx.findIndex(t=>t.id==id);if(i<0)throw new Error('Transaksi tidak ditemukan');const[o]=S.tx.splice(i,1);await del('tx_'+id);return o}
+function stats(){
+ const m=today().slice(0,7),pm=prevM(m),inM=k=>t=>t.date.slice(0,7)==m&&t.type==k;
+ const balance=sum(t=>t.type=='income')-sum(t=>t.type=='expense'),income=sum(inM('income')),expense=sum(inM('expense')),prevExpense=sum(t=>t.date.slice(0,7)==pm&&t.type=='expense');
+ const bc={};S.tx.filter(inM('expense')).forEach(t=>bc[t.category]=(bc[t.category]||0)+t.amount);
+ const byCat=Object.entries(bc).map(([category,total])=>({category,total})).sort((a,b)=>b.total-a.total);
+ const months=[];let x=m;for(let i=0;i<6;i++){months.unshift(x);x=prevM(x)}
+ const sr=ty=>months.map(k=>sum(t=>t.date.slice(0,7)==k&&t.type==ty));
+ const alerts=Object.entries(S.set.budgets).map(([c,a])=>{const sp=c=='_total'?expense:bc[c]||0,n=c=='_total'?'Budget bulanan':'Budget '+c;return sp>=a?`${n} terlewati: ${idr(sp)} dari ${idr(a)}.`:sp>=a*.8?`${n} hampir habis: ${idr(sp)} dari ${idr(a)}.`:null}).filter(Boolean);
+ const ins=[];if(byCat.length)ins.push(`Pengeluaran terbesarmu bulan ini ada di kategori ${byCat[0].category} (${idr(byCat[0].total)}).`);
+ if(prevExpense>0){const d=Math.round((expense-prevExpense)/prevExpense*100);ins.push(d>=0?`Pengeluaranmu naik ${d}% dibanding bulan lalu.`:`Pengeluaranmu turun ${-d}% dibanding bulan lalu. Pertahankan!`)}
+ const[y,mm]=m.split('-').map(Number),day=+today().slice(8),dim=new Date(y,mm,0).getDate();
+ if(expense>0&&income>0)ins.push(`Jika pola ini berlanjut, perkiraan sisa uangmu bulan ini sekitar ${idr(income-expense/day*dim)}.`);
+ const tr=bc['Transportasi'];if(tr)ins.push(`Kamu sudah menghabiskan ${idr(tr)} untuk transportasi bulan ini.`);
+ return{month:m,balance,income,expense,net:income-expense,prevExpense,byCat,series:{labels:months,income:sr('income'),expense:sr('expense')},alerts,insights:ins}}
+const byDate=a=>a.slice().sort((p,q)=>q.date.localeCompare(p.date)||q.created.localeCompare(p.created));
+
+/* ---------- AI ---------- */
+async function askAI(msg){
+ if(!sample)throw new Error('Fitur AI belum tersedia di tampilan ini. Buka halaman lewat claude.ai dan izinkan akses AI.');
+ const s=stats(),t=today(),wd=new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',weekday:'long'});
+ const rows=byDate(S.tx).slice(0,150).map(r=>`${r.id}|${r.date}|${r.type}|${r.amount}|${r.category}|${r.description}`).join('\n')||'(belum ada transaksi)';
+ const hist=S.chat.slice(-8).map(m=>`${m.role=='user'?'Pengguna':'Finly'}: ${m.content}`).join('\n');
+ const p=`Kamu Finly AI, asisten keuangan pribadi berbahasa Indonesia yang ramah dan ringkas. Hari ini ${wd}, ${t} (Asia/Jakarta).
+Balas HANYA dengan satu objek JSON:
+{"action":"add|update|delete|clarify|answer","transactions":[{"type":"income|expense","amount":123,"category":"...","description":"...","date":"YYYY-MM-DD"}],"id":"","changes":{"amount":0,"category":"","description":"","date":"","type":""},"reply":"..."}
+Aturan:
+- Kategori pemasukan: ${CATS.income.join(', ')}. Kategori pengeluaran: ${CATS.expense.join(', ')}. Pakai nama persis.
+- Nominal: 25rb/25k/25 ribu=25000; 1,5 juta/1.5jt=1500000; 25.000=25000. Selalu angka rupiah bulat.
+- Tanggal: tanpa keterangan/hari ini/tadi/barusan = ${t}. Kemarin, kemarin lusa, "tanggal 5", dst dihitung ke YYYY-MM-DD.
+- add: bila tipe dan nominal jelas; satu pesan boleh berisi beberapa transaksi; description singkat dan rapi (mis. "Kopi").
+- clarify: bila nominal hilang/ambigu, maksud tidak jelas, atau koreksi cocok dengan lebih dari satu transaksi. reply = satu pertanyaan singkat. Jangan menebak.
+- update/delete: pilih id dari daftar; changes hanya field yang berubah. Koreksi TIDAK boleh membuat transaksi baru.
+- answer: pertanyaan, analisis, saran hemat. Jawab HANYA dari data di bawah, jangan mengarang angka, hitung teliti, format Rp1.500.000.
+- Di luar topik keuangan: action "answer", jawab sopan dan singkat.
+Ringkasan ${s.month}: pemasukan ${s.income}, pengeluaran ${s.expense}, saldo total ${s.balance}, pengeluaran bulan lalu ${s.prevExpense}, per kategori ${JSON.stringify(s.byCat)}.
+Transaksi (id|tanggal|tipe|nominal|kategori|deskripsi):
+${rows}
+Percakapan terakhir:
+${hist}
+Pesan baru dari pengguna: ${msg}`;
+ const out=await sample.json(p,{cache:false});
+ let reply=out.reply||'Maaf, aku belum paham. Coba ulangi dengan kalimat lain ya.',changed=false;
+ try{
+  if(out.action=='add'&&Array.isArray(out.transactions)&&out.transactions.length){const sv=[];for(const x of out.transactions.slice(0,10))sv.push(await addTx(x));
+   reply='Siap! '+sv.map(x=>`Aku mencatat ${x.type=='income'?'pemasukan':'pengeluaran'} ${idr(x.amount)} untuk kategori ${x.category}${x.date!=t?` (${x.date})`:''}`).join('. ')+'.';changed=true}
+  else if(out.action=='update'&&out.id){const x=await updTx(out.id,out.changes||{});reply=`Sudah kuperbarui: ${x.description} sekarang ${idr(x.amount)} (${x.category}, ${x.date}).`;changed=true}
+  else if(out.action=='delete'&&out.id){const x=await delTx(out.id);reply=`Transaksi ${x.description} (${idr(x.amount)}) sudah kuhapus.`;changed=true}
+ }catch(e){reply='Maaf, aku belum bisa menyimpan: '+e.message}
+ return{reply,changed}}
+
+/* ---------- UI helpers ---------- */
+const V=h=>$('#view').innerHTML=h;
+function chart(id,cfg){const c=new Chart($('#'+id),{...cfg,options:{responsive:true,plugins:{legend:{display:cfg.legend!==false,position:'bottom',labels:{boxWidth:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>' '+idr(c.parsed.y??c.parsed)}}},...cfg.options}});charts.push(c)}
+const stat=(l,v,c)=>`<div class="card stat"><small>${l}</small><b class="${c}">${idr(v)}</b></div>`;
+const txRow=(t,act)=>`<div class=tx><div class="ic ${t.type}">${ICON[t.category]||'•'}</div><div class=tm><b>${esc(t.description)}</b><small>${esc(t.category)} · ${new Date(t.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</small></div><div class="amt ${t.type}">${t.type=='income'?'+':'−'}${idr(t.amount)}</div>${act?`<button class=ib data-e="${t.id}">✎</button><button class=ib data-d="${t.id}">🗑</button>`:''}</div>`;
+const empty='<p class=sub>Belum ada transaksi. Buka AI Assistant dan ketik, misalnya “Tadi beli kopi 25 ribu”.</p>';
+const VIEWS={dashboard:vDash,chat:vChat,transaksi:vTx,laporan:vRep,budget:vBud,pengaturan:vSet};
+function shell(){$('#app').innerHTML=`<div class=shell><aside><div class=logo><i>✦</i>Finly AI</div>${NAV.map(n=>`<a data-n=${n[0]} href="#${n[0]}"><span>${n[2]}</span>${n[1]}</a>`).join('')}</aside><main id=view></main></div>
+ <nav class=bn>${NAV.map(n=>`<a data-n=${n[0]} href="#${n[0]}"><span>${n[2]}</span>${n[1].replace('AI Assistant','AI').replace('Pengaturan','Akun')}</a>`).join('')}</nav>`}
+async function route(){const k=location.hash.slice(1),r=VIEWS[k]?k:'dashboard';
+ document.querySelectorAll('[data-n]').forEach(a=>a.classList.toggle('on',a.dataset.n==r));charts.forEach(c=>c.destroy());charts=[];
+ try{await VIEWS[r]()}catch(e){V(`<p class=sub>${esc(e.message)}</p>`)}}
+addEventListener('hashchange',route);
+
+/* ---------- Dashboard ---------- */
+function vDash(){const s=stats();
+ V(`<h1>Halo${S.set.name?', '+esc(S.set.name):''} 👋</h1><p class=sub>Ringkasan keuangan ${mn(s.month)}</p>${s.alerts.map(a=>`<div class=alert>⚠️ ${esc(a)}</div>`).join('')}
+ <div class=grid4>${stat('Total saldo',s.balance,s.balance>=0?'g':'r')}${stat('Pemasukan bulan ini',s.income,'g')}${stat('Pengeluaran bulan ini',s.expense,'r')}${stat('Sisa uang (cash flow)',s.net,s.net>=0?'g':'r')}</div>
+ <div class=grid2><div class=card><h3>Pemasukan & pengeluaran</h3><canvas id=c1></canvas></div><div class=card><h3>Pengeluaran per kategori</h3>${s.byCat.length?'<canvas id=c2></canvas>':'<p class=sub>Belum ada pengeluaran bulan ini.</p>'}</div></div>
+ <div class=grid2><div class=card><h3>✦ Ringkasan AI</h3>${s.insights.map(i=>`<p class=ins>${esc(i)}</p>`).join('')||'<p class=sub>Insight akan muncul setelah kamu mencatat transaksi.</p>'}<a href="#chat" style="color:var(--g);font-size:14px;text-decoration:none">Tanya Finly →</a></div>
+ <div class=card><h3>Transaksi terbaru</h3>${byDate(S.tx).slice(0,8).map(t=>txRow(t)).join('')||empty}</div></div>`);
+ chart('c1',{type:'bar',data:{labels:s.series.labels.map(m=>mn(m).slice(0,3)),datasets:[{label:'Pemasukan',data:s.series.income,backgroundColor:'#16a34a',borderRadius:8},{label:'Pengeluaran',data:s.series.expense,backgroundColor:'#f08a8d',borderRadius:8}]}});
+ if(s.byCat.length)chart('c2',{type:'doughnut',data:{labels:s.byCat.map(c=>c.category),datasets:[{data:s.byCat.map(c=>c.total),backgroundColor:['#16a34a','#f08a8d','#6aa5f0','#f2c14e','#9b8afb','#5cc8b0','#f19a5d','#c4c4bd']}]},options:{plugins:{tooltip:{callbacks:{label:c=>` ${c.label}: ${idr(c.parsed)}`}}}}})}
+
+/* ---------- Chat ---------- */
+function bubble(role,text,ok){const d=document.createElement('div');d.className=`b ${role}${ok?' ok':''}`;d.textContent=(ok?'✅ ':'')+text;$('#msgs').append(d);$('#msgs').scrollTop=1e9;return d}
+function vChat(){
+ V(`<h1>AI Assistant</h1><p class=sub>Ceritakan pemasukan atau pengeluaranmu seperti ngobrol biasa.</p><div class=chat><div id=msgs class=msgs></div>
+ <div class=chips><button data-p="Barusan gajian ">＋ Pemasukan</button><button data-p="Tadi beli ">－ Pengeluaran</button><button data-s="Bulan ini aku sudah habis berapa?">Bulan ini habis berapa?</button><button data-s="Pengeluaran terbesarku apa?">Pengeluaran terbesar</button><button data-s="Berapa sisa uangku sekarang?">Sisa uang</button></div>
+ <div class=composer><textarea id=inp rows=1 placeholder="Contoh: Tadi beli kopi 25 ribu"></textarea><button class=ib id=mic title="Bicara">🎤</button><button class=send id=send>➤</button></div></div>`);
+ if(!S.chat.length)bubble('assistant','Hai! Aku Finly 👋 Ketik transaksimu, mis. “Tadi naik Grab 18 ribu” atau “Dapat uang freelance 1,5 juta”. Kamu juga bisa mengoreksi: “Tadi skincare bukan 120 ribu, tapi 150 ribu”.');
+ S.chat.forEach(m=>bubble(m.role,m.content,m.changed));
+ const inp=$('#inp');let busy=false;
+ const go=async txt=>{txt=(txt||inp.value).trim();if(!txt||busy)return;busy=true;inp.value='';inp.style.height='auto';bubble('user',txt);
+  const t=bubble('assistant','');t.innerHTML='<span class=dots><span></span><span></span><span></span></span>';
+  let r;try{r=await askAI(txt)}catch(e){r={reply:'Maaf: '+(e.message||'AI sedang bermasalah, coba lagi.'),changed:false}}
+  t.remove();bubble('assistant',r.reply,r.changed);S.chat.push({role:'user',content:txt},{role:'assistant',content:r.reply,changed:r.changed});await saveChat();busy=false};
+ $('#send').onclick=()=>go();inp.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&innerWidth>860){e.preventDefault();go()}};
+ inp.oninput=()=>{inp.style.height='auto';inp.style.height=inp.scrollHeight+'px'};
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>b.dataset.s?go(b.dataset.s):(inp.value=b.dataset.p,inp.focus()));
+ $('#mic').onclick=async()=>{if(!dict)return alert('Input suara belum tersedia di browser ini. Silakan ketik.');
+  dict.onPartial(({text})=>inp.value=text);dict.onFinal(({text})=>{inp.value=text;inp.focus()});try{await dict.start()}catch{}}}
+
+/* ---------- Transaksi ---------- */
+function vTx(){
+ V(`<h1>Transaksi</h1><p class=sub>Semua riwayat keuanganmu</p><div class=row><select id=ft><option value="">Semua tipe</option><option value=income>Pemasukan</option><option value=expense>Pengeluaran</option></select>
+ <select id=fc><option value="">Semua kategori</option>${[...new Set([...CATS.income,...CATS.expense])].map(c=>`<option>${c}</option>`).join('')}</select><input type=month id=fm><input id=fq placeholder="Cari transaksi…" style="flex:1;min-width:150px"></div><div class=card id=tl></div>`);
+ const ld=()=>{const q=$('#fq').value.toLowerCase();cache=byDate(S.tx).filter(t=>(!$('#ft').value||t.type==$('#ft').value)&&(!$('#fc').value||t.category==$('#fc').value)&&(!$('#fm').value||t.date.startsWith($('#fm').value))&&(!q||(t.description+t.category+t.note).toLowerCase().includes(q)));
+  let last='',h='';cache.forEach(t=>{if(t.date!=last){last=t.date;h+=`<div class=day>${fd(t.date)}</div>`}h+=txRow(t,1)});$('#tl').innerHTML=h||empty};
+ ['ft','fc','fm','fq'].forEach(i=>$('#'+i).oninput=ld);
+ $('#tl').onclick=async e=>{const d=e.target.dataset;if(d.d&&confirm('Hapus transaksi ini?')){await delTx(d.d);ld()}if(d.e)editDlg(cache.find(t=>t.id==d.e),ld)};ld()}
+function editDlg(t,done){
+ const o=ty=>CATS[ty].map(c=>`<option ${c==t.category?'selected':''}>${c}</option>`).join('');
+ $('#dlg').innerHTML=`<form method=dialog id=ef><h3>Edit transaksi</h3><label>Tipe</label><select name=type><option value=expense ${t.type=='expense'?'selected':''}>Pengeluaran</option><option value=income ${t.type=='income'?'selected':''}>Pemasukan</option></select>
+ <label>Nominal (Rp)</label><input name=amount type=number min=1 value=${t.amount} required><label>Kategori</label><select name=category>${o(t.type)}</select><label>Deskripsi</label><input name=description value="${esc(t.description)}" required>
+ <label>Tanggal</label><input name=date type=date value=${t.date} required><label>Catatan</label><input name=note value="${esc(t.note)}"><div class=row style="margin:18px 0 0"><button class=btn>Simpan</button><button type=button class="btn o" id=cx>Batal</button></div></form>`;
+ const f=$('#ef');f.type.onchange=()=>f.category.innerHTML=o(f.type.value).replace(' selected','');$('#cx').onclick=()=>$('#dlg').close();
+ f.onsubmit=async e=>{e.preventDefault();try{await updTx(t.id,Object.fromEntries(new FormData(f)));$('#dlg').close();done()}catch(x){alert(x.message)}};$('#dlg').showModal()}
+
+/* ---------- Laporan ---------- */
+function vRep(){
+ const t=today(),m=t.slice(0,7),[from,to]=per=='day'?[t,t]:per=='week'?[addDays(t,-6),t]:per=='year'?[t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31']:[m+'-01',m+'-31'];
+ const rg=S.tx.filter(x=>x.date>=from&&x.date<=to),income=rg.filter(x=>x.type=='income').reduce((a,x)=>a+x.amount,0),expense=rg.filter(x=>x.type=='expense').reduce((a,x)=>a+x.amount,0);
+ const bc={};rg.filter(x=>x.type=='expense').forEach(x=>bc[x.category]=(bc[x.category]||0)+x.amount);const top=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ let run=S.tx.filter(x=>x.date<from).reduce((a,x)=>a+(x.type=='income'?x.amount:-x.amount),0);const dl={};rg.forEach(x=>dl[x.date]=(dl[x.date]||0)+(x.type=='income'?x.amount:-x.amount));
+ const days=Object.keys(dl).sort(),vals=days.map(d=>run+=dl[d]),sr=stats().series,P={day:'Harian',week:'Mingguan',month:'Bulanan',year:'Tahunan'};
+ V(`<h1>Laporan</h1><p class=sub>${P[per]} · ${from==to?fd(from):new Date(from+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long'})+' – '+new Date((to.endsWith('-31')?addDays(m+'-28',0).slice(0,8)+new Date(+m.slice(0,4),+m.slice(5),0).getDate():to)+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p>
+ <div class=tabs>${Object.entries(P).map(([k,v])=>`<button data-p=${k} class="${k==per?'on':''}">${v}</button>`).join('')}</div>
+ <div class="grid4 grid3">${stat('Total pemasukan',income,'g')}${stat('Total pengeluaran',expense,'r')}${stat('Selisih',income-expense,income>=expense?'g':'r')}</div>
+ <div class=grid2><div class=card><h3>Kategori pengeluaran terbesar</h3>${top.map(([c,v])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${ICON[c]} ${esc(c)}</span><b>${idr(v)}</b></div><div class=bar><i style="width:${v/top[0][1]*100}%;background:var(--r)"></i></div></div>`).join('')||'<p class=sub>Tidak ada pengeluaran.</p>'}</div>
+ <div class=card><h3>Perkembangan saldo</h3>${vals.length?'<canvas id=c1></canvas>':'<p class=sub>Belum ada data.</p>'}</div></div>
+ <div class=card><h3>Perbandingan antarbulan</h3><canvas id=c2 height=90></canvas></div>`);
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{per=b.dataset.p;route()});
+ if(vals.length)chart('c1',{type:'line',legend:false,data:{labels:days.map(d=>d.slice(5)),datasets:[{data:vals,borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.1)',fill:true,tension:.35}]}});
+ chart('c2',{type:'bar',data:{labels:sr.labels.map(mn),datasets:[{label:'Pengeluaran',data:sr.expense,backgroundColor:'#f08a8d',borderRadius:8},{label:'Pemasukan',data:sr.income,backgroundColor:'#16a34a',borderRadius:8}]}})}
+
+/* ---------- Budget ---------- */
+function vBud(){
+ const s=stats(),B=S.set.budgets,sp=c=>c=='_total'?s.expense:(s.byCat.find(x=>x.category==c)||{total:0}).total;
+ const row=(k,l)=>{const a=B[k],spt=sp(k),p=a?Math.min(100,spt/a*100):0,c=p>=100?'var(--r)':p>=80?'#e8a317':'var(--g)';
+  return `<div style="margin-bottom:16px"><div class=row style="margin:0;justify-content:space-between"><span style="font-size:14px;font-weight:500">${l}</span><input type=number min=0 placeholder="Batas (Rp)" value="${a||''}" data-b="${k}" style="width:150px"></div>${a?`<div class=bar><i style="width:${p}%;background:${c}"></i></div><small style="color:var(--mut)">${idr(spt)} dari ${idr(a)} (${Math.round(spt/a*100)}%)</small>`:''}</div>`};
+ const G=S.set.goals;
+ V(`<h1>Budget & Tabungan</h1><p class=sub>Batasi pengeluaran dan capai targetmu · isi nominal lalu tekan Enter</p>
+ <div class=grid2><div class=card><h3>Batas pengeluaran bulanan</h3>${row('_total','💰 Total bulanan')}<h3 style="margin-top:22px">Budget per kategori</h3>${CATS.expense.slice(0,-1).map(c=>row(c,ICON[c]+' '+c)).join('')}</div>
+ <div><div class=card style="margin-bottom:14px"><h3>🎯 Target tabungan</h3>${G.map(g=>{const p=Math.min(100,g.saved/g.target*100);return `<div style="margin-bottom:16px"><div class=row style="margin:0;justify-content:space-between"><b style="font-size:14px">${esc(g.name)}</b><span><button class=ib data-gs="${g.id}">＋ Tabung</button><button class=ib data-gd="${g.id}">🗑</button></span></div><div class=bar><i style="width:${p}%"></i></div><small style="color:var(--mut)">${idr(g.saved)} / ${idr(g.target)} (${Math.round(p)}%)</small></div>`}).join('')||'<p class=sub>Belum ada target.</p>'}
+ <div class=row style="margin:12px 0 0"><input id=gn placeholder="Nama target" style="flex:1;min-width:120px"><input id=gt type=number placeholder="Target (Rp)" style="width:140px"><button class=btn id=ga>Tambah</button></div></div>
+ <div class=card><h3>✦ Saran penghematan AI</h3><div id=tips class=sub>Dapatkan saran berdasarkan data transaksimu.</div><button class="btn o" id=tb>Minta saran</button></div></div></div>`);
+ document.querySelectorAll('[data-b]').forEach(i=>i.onchange=async()=>{const a=Math.round(+i.value);if(a>0)B[i.dataset.b]=a;else delete B[i.dataset.b];await saveSet();vBud()});
+ $('#ga').onclick=async()=>{const n=$('#gn').value.trim(),t=Math.round(+$('#gt').value);if(!n||!(t>0))return alert('Isi nama dan target');G.push({id:Date.now().toString(36),name:n,target:t,saved:0});await saveSet();vBud()};
+ document.querySelectorAll('[data-gs]').forEach(b=>b.onclick=async()=>{const a=+prompt('Tambah tabungan (Rp):');if(a>0){G.find(g=>g.id==b.dataset.gs).saved+=Math.round(a);await saveSet();vBud()}});
+ document.querySelectorAll('[data-gd]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus target ini?')){S.set.goals=G.filter(g=>g.id!=b.dataset.gd);await saveSet();vBud()}});
+ $('#tb').onclick=async()=>{const e=$('#tips');e.textContent='Menganalisis…';try{if(!sample)throw new Error('Fitur AI belum tersedia di tampilan ini.');
+  const r=await sample(`Kamu penasihat keuangan pribadi berbahasa Indonesia. Beri 3-4 saran penghematan konkret dan singkat (poin bernomor) HANYA berdasarkan data ini; jangan mengarang angka.\n${JSON.stringify({bulan:s.month,pemasukan:s.income,pengeluaran:s.expense,pengeluaranBulanLalu:s.prevExpense,perKategori:s.byCat,budget:B})}`);
+  e.style.cssText='white-space:pre-wrap;color:var(--tx);font-size:14px;line-height:1.6;margin-bottom:12px';e.textContent=r.text}catch(x){e.textContent=x.message||'Gagal memuat saran.'}}}
+
+/* ---------- Pengaturan ---------- */
+function vSet(){
+ V(`<h1>Pengaturan</h1><p class=sub>${col?'Data tersimpan privat di akunmu.':'Data tersimpan di browser ini saja.'}</p><div class=card style="max-width:520px"><h3>Profil</h3><div class=row><input id=nm placeholder="Nama panggilan" value="${esc(S.set.name)}" style="flex:1"><button class=btn id=sn>Simpan</button></div>
+ <h3 style="margin-top:20px">Data</h3><div class=row><button class="btn o" id=ex>Ekspor CSV</button><button class="btn o" id=cc>Hapus riwayat chat</button><button class="btn d" id=da>Hapus semua transaksi</button></div></div>`);
+ $('#sn').onclick=async()=>{S.set.name=$('#nm').value.trim().slice(0,40);await saveSet();alert('Tersimpan')};
+ $('#cc').onclick=async()=>{if(confirm('Hapus riwayat chat?')){S.chat=[];await saveChat();alert('Riwayat chat dihapus')}};
+ $('#da').onclick=async()=>{if(confirm('Hapus SEMUA transaksi? Tindakan ini tidak bisa dibatalkan.')){for(const t of [...S.tx])await delTx(t.id);alert('Semua transaksi dihapus')}};
+ $('#ex').onclick=async()=>{const csv=['tanggal,tipe,kategori,deskripsi,nominal,catatan',...byDate(S.tx).map(x=>[x.date,x.type,x.category,x.description,x.amount,x.note].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'finly-transaksi.csv',data:csv})}catch{try{await navigator.clipboard.writeText(csv);alert('Unduhan tidak tersedia. CSV disalin ke clipboard.')}catch{alert('Ekspor tidak tersedia di tampilan ini.')}}}}
+
+(async()=>{await load();shell();route()})();
+</script></body></html>
